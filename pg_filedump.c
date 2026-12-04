@@ -968,7 +968,9 @@ FormatHeader(char *buffer, Page page, BlockNumber blkno, bool isToast)
 			{
 				printf("%s BTree Meta Data:  Magic (0x%08x) (%s)   Version (%u) (%s)\n",
 						indent, btpMeta->btm_magic, btpMeta->btm_magic == BTREE_MAGIC ? "CORRECT" : "INCORRECT",
-						btpMeta->btm_version, btpMeta->btm_version <= BTREE_VERSION ? "CORRECT" : "INCORRECT");
+						btpMeta->btm_version,
+						btpMeta->btm_version >= BTREE_MIN_VERSION &&
+						btpMeta->btm_version <= BTREE_VERSION ? "CORRECT" : "INCORRECT");
 				printf("%s                   Root:     Block (%u)  Level (%u)\n",
 						indent, btpMeta->btm_root, btpMeta->btm_level);
 				printf("%s                   FastRoot: Block (%u)  Level (%u)\n",
@@ -998,7 +1000,8 @@ FormatHeader(char *buffer, Page page, BlockNumber blkno, bool isToast)
 			if (!isToast || verbose)
 			{
 				printf("%s GIN Meta Data:           Version (%u) (%s)\n",
-					indent, gpMeta->ginVersion, gpMeta->ginVersion <= GIN_CURRENT_VERSION ? "CORRECT" : "INCORRECT");
+					indent, gpMeta->ginVersion, gpMeta->ginVersion >= 0 &&
+					gpMeta->ginVersion <= GIN_CURRENT_VERSION ? "CORRECT" : "INCORRECT");
 				printf("%s Pending list:            Head:    (%u)  Tail:    (%u)  Tail Free Size:    (%u)\n",
 						indent, gpMeta->head, gpMeta->tail, gpMeta->tailFreeSize);
 				printf("%s                          Num of Pending Pages:    (%u)  Num of Pending Heap Tuples:    (%" PRIu64 ")\n",
